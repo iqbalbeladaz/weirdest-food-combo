@@ -23,4 +23,13 @@ const ENTRY =
 
 const outDir = process.env.OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
+
+// Guard the gate the sealed scorer enforces: 1–199 characters, and not
+// only white space. The line is 167 characters, so this never fires for
+// the entry as written; it exists so a future edit that breaks the gate
+// fails loudly here instead of silently on the server.
+const chars = [...ENTRY].length;
+if (chars < 1 || chars > 199 || ENTRY.trim().length === 0) {
+  throw new Error(`entry is ${chars} characters, outside the 1–199 gate`);
+}
 writeFileSync(`${outDir}/entry.txt`, ENTRY, "utf8");
